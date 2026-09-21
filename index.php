@@ -1,22 +1,39 @@
-<html lang="en">
+<!doctype html>
+<html lang="ru">
 <head>
-<title>Hello world page</title>
-    <link rel="stylesheet" href="style.css" type="text/css"/>
+    <meta charset="utf-8">
+    <title>Backend project</title>
+    <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body>
-<h1>Таблица пользователей данного продукта</h1>
+<h1>Backend project</h1>
+<nav>
+    <a href="/drawer/drawer.php?num=2">Drawer</a>
+    <a href="/sorting/sorting.php?array=8,2,5,1,10">Sorting</a>
+    <a href="/server-info/server.php">Server Info</a>
+</nav>
+
+<h2>Таблица пользователей данного продукта</h2>
 <table>
     <tr><th>Id</th><th>Name</th><th>Surname</th></tr>
 <?php
 $mysqli = new mysqli("db", "user", "password", "appDB");
-$result = $mysqli->query("SELECT * FROM users");
-foreach ($result as $row){
-    echo "<tr><td>{$row['ID']}</td><td>{$row['name']}</td><td>{$row['surname']}</td></tr>";
+if ($mysqli->connect_error) {
+    echo '<tr><td colspan="3">Ошибка подключения к БД: ' . htmlspecialchars($mysqli->connect_error) . '</td></tr>';
+} else {
+    $result = $mysqli->query("SELECT * FROM users");
+    if ($result) {
+        foreach ($result as $row) {
+            echo '<tr><td>' . (int)$row['ID'] . '</td><td>'
+                . htmlspecialchars($row['name']) . '</td><td>'
+                . htmlspecialchars($row['surname']) . '</td></tr>';
+        }
+    }
+    $mysqli->close();
 }
 ?>
 </table>
-<?php
-phpinfo();
-?>
+
+<?php phpinfo(); ?>
 </body>
 </html>

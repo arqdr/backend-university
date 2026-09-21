@@ -9,6 +9,9 @@ services:
     volumes:
       - ./index.php:/var/www/html/index.php
       - ./style.css:/var/www/html/style.css
+      - ./drawer:/var/www/html/drawer
+      - ./sorting:/var/www/html/sorting
+      - ./server-info:/var/www/html/server-info
 
   db:
     image: mysql:8.4
