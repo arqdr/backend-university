@@ -3,6 +3,11 @@ services:
     build: .
     ports:
       - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: appDB
+      DB_USER: user
+      DB_PASSWORD: password
     depends_on:
       db:
         condition: service_healthy
@@ -12,6 +17,7 @@ services:
       - ./drawer:/var/www/html/drawer
       - ./sorting:/var/www/html/sorting
       - ./server-info:/var/www/html/server-info
+      - ./api:/var/www/html/api:ro
 
   db:
     image: mysql:8.4
@@ -23,6 +29,7 @@ services:
     volumes:
       - db_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./practice2.sql:/opt/practice2.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
       interval: 5s

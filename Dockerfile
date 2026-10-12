@@ -10,3 +10,4 @@ COPY style.css /var/www/html/style.css
 COPY drawer /var/www/html/drawer
 COPY sorting /var/www/html/sorting
 COPY server-info /var/www/html/server-info
+COPY api /var/www/html/api
