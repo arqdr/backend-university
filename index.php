@@ -8,6 +8,8 @@
 <body>
 <h1>Backend project</h1>
 <nav>
+    <a href="/delivery.html">Доставка</a>
+    <a href="/contacts.html">Контакты</a>
     <a href="/drawer/drawer.php?num=2">Drawer</a>
     <a href="/sorting/sorting.php?array=8,2,5,1,10">Sorting</a>
     <a href="/server-info/server.php">Server Info</a>
