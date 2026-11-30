@@ -11,3 +11,5 @@ COPY drawer /var/www/html/drawer
 COPY sorting /var/www/html/sorting
 COPY server-info /var/www/html/server-info
 COPY api /var/www/html/api
+COPY practice4 /var/www/html/practice4
+COPY php-uploads.ini /usr/local/etc/php/conf.d/uploads.ini

@@ -23,6 +23,7 @@ services:
       - ./sorting:/var/www/html/sorting
       - ./server-info:/var/www/html/server-info
       - ./api:/var/www/html/api:ro
+      - ./practice4:/var/www/html/practice4:ro
 
   db:
     image: mysql:8.4
@@ -35,6 +36,7 @@ services:
       - db_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ./practice2.sql:/opt/practice2.sql:ro
+      - ./practice4.sql:/docker-entrypoint-initdb.d/zz-practice4.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
       interval: 5s
