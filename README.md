@@ -1,4 +1,4 @@
-# Backend university project — практики 1.1, 1.2, 2 и 3
+# Backend university project — практики 1.1–4
 
 Один общий проект для практических работ по backend-разработке.
 
@@ -20,6 +20,7 @@ docker compose exec nginx nginx -t
 - [Главная с таблицей пользователей](http://localhost:8080/)
 - [Категории](http://localhost:8080/api/categories.php)
 - [Товары](http://localhost:8080/api/products.php)
+- [Профиль и PDF](http://localhost:8080/practice4/)
 
 Для сохранения существующей базы запустите обновлённый проект из той же папки
 с тем же именем проекта Compose. Том `db_data` хранит данные MySQL.
@@ -30,6 +31,40 @@ docker compose exec nginx nginx -t
 ```powershell
 docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /opt/practice2.sql'
 ```
+
+## Практика 4
+
+Если том MySQL уже использовался, добавьте новые таблицы после запуска
+контейнеров. Команду можно повторить, существующие таблицы и записи сохранятся.
+При первом запуске с пустым томом этот SQL выполняется автоматически.
+
+```powershell
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /docker-entrypoint-initdb.d/zz-practice4.sql'
+```
+
+1. Откройте [профиль](http://localhost:8080/practice4/). Введите имя для
+   приветствия, выберите тёмную тему и English, затем сохраните настройки.
+2. Обновите страницу. Сохранённые имя, тема и язык применяются сервером.
+   Окно InPrivate или другой браузер покажет настройки новой сессии.
+3. Загрузите PDF до 5 МБ. Нажмите **Download** или **Скачать** в списке
+   документов. Другой браузер с отдельной сессией получит `404` по той же ссылке.
+
+Браузер передаёт cookie `MARKETSESSID` с идентификатором сессии. PHP хранит
+данные `$_SESSION` в таблице `practice4_sessions`. Имя используется для
+приветствия. Байты PDF хранятся в `practice4_pdfs.content` как `MEDIUMBLOB`
+и доступны сессии, в которой файл был загружен. Сессия истекает через два часа
+без запросов к профилю. Когда сборщик удаляет истёкшую сессию из базы,
+MySQL удаляет и связанные PDF.
+
+Чтобы на защите показать проверку MySQL, выведите только сводные данные:
+
+```powershell
+$sql = 'SELECT COUNT(*) AS active_sessions FROM practice4_sessions WHERE expires_at > UNIX_TIMESTAMP();'
+$sql += ' SELECT filename, size_bytes, OCTET_LENGTH(content) AS blob_bytes FROM practice4_pdfs;'
+$sql | docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE --table'
+```
+
+## Предыдущие практики
 
 Практика 1.2:
 
