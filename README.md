@@ -1,4 +1,4 @@
-# Backend university project — практики 1.1–4
+# Backend university project — практики 1.1–5.2
 
 Один общий проект для практических работ по backend-разработке.
 
@@ -21,6 +21,7 @@ docker compose exec nginx nginx -t
 - [Категории](http://localhost:8080/api/categories.php)
 - [Товары](http://localhost:8080/api/products.php)
 - [Профиль и PDF](http://localhost:8080/practice4/)
+- [Статистика заказов](http://localhost:8080/stats/)
 
 Для сохранения существующей базы запустите обновлённый проект из той же папки
 с тем же именем проекта Compose. Том `db_data` хранит данные MySQL.
@@ -63,6 +64,48 @@ $sql = 'SELECT COUNT(*) AS active_sessions FROM practice4_sessions WHERE expires
 $sql += ' SELECT filename, size_bytes, OCTET_LENGTH(content) AS blob_bytes FROM practice4_pdfs;'
 $sql | docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE --table'
 ```
+
+## Практика 5.1
+
+`docker compose up -d --build --wait` собирает образ Apache/PHP с GD и
+FreeType. Composer устанавливает FakerPHP и JpGraph из `composer.lock`.
+Скрипт `bin/generate-fixtures.php` при сборке создаёт 60 учебных заказов
+с шестью полями. Набор воспроизводится из фиксированного seed и хранится в
+`/opt/backend/orders.json` отдельно от товаров в MySQL.
+
+Откройте [статистику](http://localhost:8080/stats/) и щёлкните по графикам.
+Столбцы показывают число заказов по категориям, линия — выручку по месяцам,
+секторы — доли заказов по количеству единиц. JpGraph строит три изображения
+840 × 460, а GD наносит на каждое полупрозрачную подпись «Кудрявцев А.С.».
+
+```powershell
+docker compose exec -T web php /opt/backend/bin/generate-fixtures.php
+docker compose exec -T web composer --working-dir=/opt/backend check-platform-reqs
+curl.exe -I 'http://localhost:8080/stats/?chart=categories'
+curl.exe -I 'http://localhost:8080/stats/?chart=revenue'
+curl.exe -I 'http://localhost:8080/stats/?chart=quantity'
+```
+
+Для разработки зависимостей используйте `composer require`, а для установки
+уже зафиксированных версий — `composer install`. В этом проекте зависимости
+устанавливаются внутри Docker. `vendor/` хранится в образе.
+
+## Практика 5.2
+
+Каталог разделён по принципу чистой архитектуры. `EntryData` проверяет поля,
+`Catalog` выполняет сценарии и зависит от интерфейса `CatalogRepository`,
+а `MySqlCatalogRepository` реализует этот интерфейс. Связь между классами
+настраивается в `api/common.php`. Composer загружает классы по PSR-4.
+
+В HTTP-слое используется MVC. Контроллеры принимают запросы, модель хранит
+правила и выполняет сценарии, представления формируют JSON или HTML. В профиле
+SQL для PDF вынесен в `PdfRepository`. Статистика читает заказы через
+интерфейс `OrderSource`, а построение графиков осталось в адаптере JpGraph.
+
+После обновления пересоберите образ. У практик 5.1–5.2 нет новых миграций.
+Маршруты и ответы API сохранены. Для быстрой проверки откройте
+`/api/products.php`, `/practice4/` и `/stats/`, а затем выполните сценарий
+CRUD из раздела ниже.
 
 ## Предыдущие практики
 

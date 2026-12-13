@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 namespace Marketplace\Application\Statistics;
 
-final class OrderStatistics
+final readonly class OrderStatistics
 {
-    public function summarize(array $orders): array
+    public function __construct(private OrderSource $source)
     {
+    }
+
+    public function summarize(): array
+    {
+        $orders = $this->source->orders();
         $categoryCounts = [];
         $monthlyRevenue = [];
         $quantities = array_fill(1, 6, 0);

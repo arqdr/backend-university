@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Statistics;
 
-final readonly class FixtureFile
+use Marketplace\Application\Statistics\OrderSource;
+
+final readonly class FixtureFile implements OrderSource
 {
     public function __construct(private string $path)
     {

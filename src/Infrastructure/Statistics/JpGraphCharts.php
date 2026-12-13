@@ -19,7 +19,9 @@ final class JpGraphCharts
 
     public function render(string $kind, array $summary): GdImage
     {
-        define('TTF_DIR', dirname(self::FONT) . '/');
+        if (!defined('TTF_DIR')) {
+            define('TTF_DIR', dirname(self::FONT) . '/');
+        }
         MtJpGraph::load(['bar', 'line', 'pie']);
         $graph = match ($kind) {
             'categories' => $this->categories($summary['categories']),
