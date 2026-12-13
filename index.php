@@ -14,6 +14,7 @@
     <a href="/sorting/sorting.php?array=8,2,5,1,10">Sorting</a>
     <a href="/server-info/server.php">Server Info</a>
     <a href="/practice4/">Профиль и PDF</a>
+    <a href="/stats/">Статистика</a>
 </nav>
 
 <h2>Таблица пользователей данного продукта</h2>
